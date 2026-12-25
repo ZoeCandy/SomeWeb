@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>考试与假期日历 · 2026–2030 · 倒计时 · 详情</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: #f4f6f9; color: #1a2332; padding: 20px; min-height: 100vh;
+  }
+  .wrap { max-width: 1380px; margin: 0 auto; }
+  h1 { font-size: 21px; font-weight: 700; margin-bottom: 4px; }
+  .sub { font-size: 12px; color: #6b7a8f; margin-bottom: 14px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .toolbar select, .toolbar button {
+    padding: 6px 11px; border: 1px solid #c9d4e0; border-radius: 6px;
+    font-size: 12px; background: #fff; color: #1a2332;
+  }
+  .toolbar button { cursor: pointer; background: #e8eef6; }
+  .toolbar button:hover { background: #d6e2f0; }
+  .countdown-bar {
+    background: linear-gradient(135deg, #1e3a5f, #2d5a87);
+    color: #fff; border-radius: 10px; padding: 12px 18px; margin-bottom: 14px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 18px; font-size: 13px;
+  }
+  .countdown-bar .big { font-size: 26px; font-weight: 800; letter-spacing: 1px; }
+  .countdown-bar .label { opacity: .8; font-size: 11px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 7px; font-size: 10px; margin-bottom: 10px; }
+  .legend span { display: inline-flex; align-items: center; gap: 3px; }
+  .dot { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+  .calendar { background: #fff; border-radius: 12px; padding: 14px; box-shadow: 0 2px 10px rgba(20,40,70,.06); }
+  .month-title { font-size: 16px; font-weight: 700; margin-bottom: 10px; }
+  .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+  .weekday { text-align: center; font-size: 11px; font-weight: 600; color: #6b7a8f; padding: 5px 0; }
+  .day {
+    min-height: 92px; border-radius: 7px; padding: 3px 4px;
+    background: #fafbfd; border: 1px solid #eef2f7;
+    cursor: pointer; position: relative; transition: .15s; overflow: hidden;
+  }
+  .day:hover { border-color: #9bb8d6; background: #f4f8fc; }
+  .day.empty { background: transparent; border: none; cursor: default; }
+  .day.today { border-color: #3b82f6; background: #eff6ff; }
+  .day-num { font-size: 11px; font-weight: 600; margin-bottom: 1px; }
+  .day.today .day-num { color: #2563eb; }
+  .event {
+    font-size: 8px; line-height: 1.2; padding: 1px 2px;
+    border-radius: 2px; margin-bottom: 1px; color: #fff;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .ev-exam { background: #2563eb; }
+  .ev-cet { background: #7c3aed; }
+  .ev-soft { background: #059669; }
+  .ev-gaokao { background: #dc2626; }
+  .ev-zhongkao { background: #d97706; }
+  .ev-cert { background: #0891b2; }
+  .ev-finance { background: #be185d; }
+  .ev-law { background: #4f46e5; }
+  .ev-build { background: #b45309; }
+  .ev-med { background: #15803d; }
+  .ev-lang { background: #e11d48; }
+  .ev-holiday { background: #0f766e; }
+  .ev-other { background: #64748b; }
+  .ev-user { background: #db2777; }
+  .more { font-size: 7px; color: #8a99ab; text-align: center; }
+  .detail {
+    margin-top: 14px; background: #fff; border-radius: 12px; padding: 16px;
+    box-shadow: 0 2px 10px rgba(20,40,70,.06); display: none;
+  }
+  .detail.show { display: block; }
+  .detail h3 { font-size: 15px; margin-bottom: 10px; }
+  .detail-list { list-style: none; }
+  .detail-list li { padding: 8px 0; border-bottom: 1px solid #eef2f7; font-size: 12px; line-height: 1.65; }
+  .detail-list li:last-child { border-bottom: none; }
+  .ev-title { font-weight: 600; font-size: 13px; }
+  .ev-meta { color: #4a5a6e; margin-top: 2px; }
+  .ev-meta b { color: #1a2332; }
+  .ev-link { color: #2563eb; word-break: break-all; }
+  .ev-link a { color: #2563eb; text-decoration: none; }
+  .ev-link a:hover { text-decoration: underline; }
+  .del { background: #fee2e2; color: #b91c1c; border: none; border-radius: 4px; padding: 2px 7px; font-size: 10px; cursor: pointer; margin-left: 6px; }
+  .add-row { display: flex; gap: 6px; margin-top: 10px; }
+  .add-row input { flex: 1; padding: 6px 8px; border: 1px solid #c9d4e0; border-radius: 5px; font-size: 12px; }
+  .add-row button { padding: 6px 12px; background: #2563eb; color: #fff; border: none; border-radius: 5px; font-size: 12px; cursor: pointer; }
+  .footer { margin-top: 12px; font-size: 10px; color: #8a99ab; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>考试与假期日历 · 2026–2030 · 倒计时 · 详情</h1>
+  <div class="sub">内置 2026–2030 年考试与法定节假日；点击日期查看总分、合格标准、官网；支持添加个人事项。</div>
+
+  <div class="toolbar">
+    <select id="yearSel"></select>
+    <select id="monthSel"></select>
+    <button id="todayBtn">回到今天</button>
+    <button id="clearUserBtn">清空自定义事项</button>
+  </div>
+
+  <div class="countdown-bar" id="countdownBar">
+    <div>
+      <div class="label">最近一场大事</div>
+      <div class="big" id="cdDays">--</div>
+    </div>
+    <div>
+      <div class="label">名称</div>
+      <div id="cdName" style="font-size:15px;font-weight:600;">加载中…</div>
+    </div>
+    <div>
+      <div class="label">日期</div>
+      <div id="cdDate" style="font-size:13px;"></div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span><i class="dot" style="background:#2563eb"></i>升学/统考</span>
+    <span><i class="dot" style="background:#e11d48"></i>语言/留学</span>
+    <span><i class="dot" style="background:#7c3aed"></i>四六级</span>
+    <span><i class="dot" style="background:#059669"></i>软考/计算机</span>
+    <span><i class="dot" style="background:#dc2626"></i>高考</span>
+    <span><i class="dot" style="background:#d97706"></i>中考</span>
+    <span><i class="dot" style="background:#0891b2"></i>职业资格</span>
+    <span><i class="dot" style="background:#be185d"></i>财经</span>
+    <span><i class="dot" style="background:#4f46e5"></i>法律</span>
+    <span><i class="dot" style="background:#b45309"></i>建筑</span>
+    <span><i class="dot" style="background:#15803d"></i>医药</span>
+    <span><i class="dot" style="background:#0f766e"></i>节假日</span>
+    <span><i class="dot" style="background:#64748b"></i>其他</span>
+    <span><i class="dot" style="background:#db2777"></i>我的</span>
+  </div>
+
+  <div class="calendar">
+    <div class="month-title" id="monthTitle"></div>
+    <div class="grid" id="weekdays"></div>
+    <div class="grid" id="days"></div>
+  </div>
+
+  <div class="detail" id="detail">
+    <h3 id="detailTitle"></h3>
+    <ul class="detail-list" id="detailList"></ul>
+    <div class="add-row">
+      <input id="newEventInput" placeholder="添加个人事项，如：报名截止、模拟考…" maxlength="40">
+      <button id="addEventBtn">添加</button>
+    </div>
+  </div>
+
+  <div class="footer">
+    说明：2026–2027 年部分日期按公开安排整理；2028–2030 年多数考试日期为按往年规律推算的参考值，节假日以国务院办公厅当年通知为准。雅思、托福等全年多场次仅标代表日期。自定义事项保存在浏览器本地。
+  </div>
+</div>
+
+<script>
+// ============================================================
+// 基础数据：固定日期 + 按年生成的常规考试
+// ============================================================
+const FIXED_EVENTS = [
+  // ---------- 2026 节假日 ----------
+  { date:'2026-01-01', title:'元旦', type:'holiday', score:'法定放假 1 天', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2026-02-16', title:'除夕', type:'holiday', score:'春节假期组成部分', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2026-02-17', title:'春节', type:'holiday', score:'法定放假 4 天（调休后通常连休 8 天）', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2026-04-05', title:'清明节', type:'holiday', score:'法定放假 1 天', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2026-05-01', title:'劳动节', type:'holiday', score:'法定放假 2 天（调休后通常连休 5 天）', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2026-06-19', title:'端午节', type:'holiday', score:'法定放假 1 天', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2026-09-25', title:'中秋节', type:'holiday', score:'法定放假 1 天', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2026-10-01', title:'国庆节', type:'holiday', score:'法定放假 3 天（调休后通常连休 7 天）', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+
+  // ---------- 2027 节假日 ----------
+  { date:'2027-01-01', title:'元旦', type:'holiday', score:'法定放假 1 天', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2027-02-05', title:'除夕', type:'holiday', score:'春节假期组成部分', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2027-02-06', title:'春节', type:'holiday', score:'法定放假 4 天（调休后通常连休 8 天）', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2027-04-05', title:'清明节', type:'holiday', score:'法定放假 1 天', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2027-05-01', title:'劳动节', type:'holiday', score:'法定放假 2 天（调休后通常连休 5 天）', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2027-06-09', title:'端午节', type:'holiday', score:'法定放假 1 天', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2027-09-15', title:'中秋节', type:'holiday', score:'法定放假 1 天', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2027-10-01', title:'国庆节', type:'holiday', score:'法定放假 3 天（调休后通常连休 7 天）', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+
+  // ---------- 2028 节假日（常规日期，以国务院通知为准） ----------
+  { date:'2028-01-01', title:'元旦', type:'holiday', score:'法定放假 1 天', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2028-01-25', title:'除夕', type:'holiday', score:'春节假期组成部分', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2028-01-26', title:'春节', type:'holiday', score:'法定放假 4 天（调休后通常连休 8 天）', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2028-04-04', title:'清明节', type:'holiday', score:'法定放假 1 天', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2028-05-01', title:'劳动节', type:'holiday', score:'法定放假 2 天（调休后通常连休 5 天）', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2028-05-28', title:'端午节', type:'holiday', score:'法定放假 1 天', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2028-10-01', title:'国庆节', type:'holiday', score:'法定放假 3 天（调休后通常连休 7 天）', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2028-10-03', title:'中秋节', type:'holiday', score:'法定放假 1 天', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+
+  // ---------- 2029 节假日（常规日期） ----------
+  { date:'2029-01-01', title:'元旦', type:'holiday', score:'法定放假 1 天', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2029-02-12', title:'除夕', type:'holiday', score:'春节假期组成部分', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2029-02-13', title:'春节', type:'holiday', score:'法定放假 4 天（调休后通常连休 8 天）', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2029-04-04', title:'清明节', type:'holiday', score:'法定放假 1 天', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2029-05-01', title:'劳动节', type:'holiday', score:'法定放假 2 天（调休后通常连休 5 天）', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2029-06-16', title:'端午节', type:'holiday', score:'法定放假 1 天', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2029-09-22', title:'中秋节', type:'holiday', score:'法定放假 1 天', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2029-10-01', title:'国庆节', type:'holiday', score:'法定放假 3 天（调休后通常连休 7 天）', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+
+  // ---------- 2030 节假日（常规日期） ----------
+  { date:'2030-01-01', title:'元旦', type:'holiday', score:'法定放假 1 天', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2030-02-02', title:'除夕', type:'holiday', score:'春节假期组成部分', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2030-02-03', title:'春节', type:'holiday', score:'法定放假 4 天（调休后通常连休 8 天）', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2030-04-05', title:'清明节', type:'holiday', score:'法定放假 1 天', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2030-05-01', title:'劳动节', type:'holiday', score:'法定放假 2 天（调休后通常连休 5 天）', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2030-06-05', title:'端午节', type:'holiday', score:'法定放假 1 天', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2030-09-12', title:'中秋节', type:'holiday', score:'法定放假 1 天', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+  { date:'2030-10-01', title:'国庆节', type:'holiday', score:'法定放假 3 天（调休后通常连休 7 天）', pass:'以国务院办公厅通知为准', url:'https://www.gov.cn' },
+];
+
+// ============================================================
+// 按年生成的常规考试
+// ============================================================
+function pad(n) { return String(n).padStart(2, '0'); }
+function dateStr(y, m, d) { return `${y}-${pad(m)}-${pad(d)}`; }
+
+// 找某年某月第 n 个星期 w（0=周日 ... 6=周六）
+function nthWeekday(year, month, weekday, n) {
+  let count = 0;
+  for (let d = 1; d <= 31; d++) {
+    const dt = new Date(year, month - 1, d);
+    if (dt.getMonth() !== month - 1) break;
+    if (dt.getDay() === weekday) {
+      count++;
+      if (count === n) return d;
+    }
+  }
+  return null;
+}
+
+function buildYearEvents(year) {
+  const list = [];
+  const ref = year >= 2028 ? '（参考，以官网为准）' : '';
+  const push = (m, d, title, type, score, pass, url) => {
+    list.push({ date: dateStr(year, m, d), title: title + ref, type, score, pass, url });
+  };
+
+  // 高考 6/7-6/8（部分省 6/9）
+  push(6, 7, '高考全国统考', 'gaokao', '多数省份总分 750 分（语文/数学/外语各 150，选考科目各 100）', '各省按招生计划划线，无全国统一及格线', 'https://www.neea.edu.cn');
+  push(6, 8, '高考全国统考', 'gaokao', '多数省份总分 750 分（语文/数学/外语各 150，选考科目各 100）', '各省按招生计划划线，无全国统一及格线', 'https://www.neea.edu.cn');
+  if (year >= 2025) push(6, 9, '高考（部分省份选考）', 'gaokao', '选考科目各 100 分', '各省按招生计划划线，无全国统一及格线', 'https://www.neea.edu.cn');
+
+  // 深圳中考 6/26-6/28（参考）
+  push(6, 26, '深圳中考', 'zhongkao', '总分 630 分（语文120、数学100、英语100、理化140、历史70、道法50、体育50）', '各批次录取线不同，无统一及格线', 'http://szeb.sz.gov.cn');
+  push(6, 27, '深圳中考', 'zhongkao', '总分 630 分（语文120、数学100、英语100、理化140、历史70、道法50、体育50）', '各批次录取线不同，无统一及格线', 'http://szeb.sz.gov.cn');
+  push(6, 28, '深圳中考', 'zhongkao', '总分 630 分（语文120、数学100、英语100、理化140、历史70、道法50、体育50）', '各批次录取线不同，无统一及格线', 'http://szeb.sz.gov.cn');
+
+  // 考研 12 月第三个周末（简化：12/19-20 或 12/20-21 取 12 月第三个周六日）
+  const kySat = nthWeekday(year, 12, 6, 3);
+  const kySun = kySat + 1;
+  push(12, kySat, `${year + 1}考研初试`, 'exam', '一般 4 门：政治100 + 外语100 + 业务课一150 + 业务课二150 = 500 分；管理类联考：综合200 + 外语100 = 300 分', '国家线按学科门类划线，无统一及格线', 'https://yz.chsi.com.cn');
+  push(12, kySun, `${year + 1}考研初试`, 'exam', '一般 4 门：政治100 + 外语100 + 业务课一150 + 业务课二150 = 500 分；管理类联考：综合200 + 外语100 = 300 分', '国家线按学科门类划线，无统一及格线', 'https://yz.chsi.com.cn');
+
+  // 四六级 6 月第二个周六、12 月第二个周六
+  const cetJun = nthWeekday(year, 6, 6, 2);
+  const cetDec = nthWeekday(year, 12, 6, 2);
+  push(6, cetJun, '四六级笔试（上半年）', 'cet', '报道总分 710 分（听力249、阅读249、写作翻译212）', '不设及格线，常模参照；通常 425 分以上视为“通过”', 'https://cet.neea.edu.cn');
+  push(12, cetDec, '四六级笔试（下半年）', 'cet', '报道总分 710 分（听力249、阅读249、写作翻译212）', '不设及格线，常模参照；通常 425 分以上视为“通过”', 'https://cet.neea.edu.cn');
+
+  // 软考 5 月第四个周末、10 月第四个周末（简化）
+  const rkMaySat = nthWeekday(year, 5, 6, 4);
+  const rkOctSat = nthWeekday(year, 10, 6, 4);
+  push(5, rkMaySat, '软考（上半年）', 'soft', '高级三科各 75 分；中初级两科各 75 分', '各科均需 45 分及以上，单科成绩不保留', 'https://www.ruankao.org.cn');
+  push(5, rkMaySat + 1, '软考（上半年）', 'soft', '高级三科各 75 分；中初级两科各 75 分', '各科均需 45 分及以上，单科成绩不保留', 'https://www.ruankao.org.cn');
+  push(10, rkOctSat, '软考·系统架构设计师', 'soft', '综合知识 75 分、案例分析 75 分、论文 75 分', '每科均需 45 分及以上，单科成绩不保留', 'https://www.ruankao.org.cn');
+  push(10, rkOctSat + 1, '软考（下半年）', 'soft', '高级三科各 75 分；中初级两科各 75 分', '各科均需 45 分及以上，单科成绩不保留', 'https://www.ruankao.org.cn');
+
+  // 计算机等级考试 3 月最后一个周末、9 月第三个周末
+  const ncMar = nthWeekday(year, 3, 6, 4);
+  const ncSep = nthWeekday(year, 9, 6, 3);
+  push(3, ncMar, '计算机等级考试（上半年）', 'soft', '各科目满分 100 分', '60 分及以上合格', 'https://ncre.neea.edu.cn');
+  push(3, ncMar + 1, '计算机等级考试（上半年）', 'soft', '各科目满分 100 分', '60 分及以上合格', 'https://ncre.neea.edu.cn');
+  push(9, ncSep, '计算机等级考试（下半年）', 'soft', '各科目满分 100 分', '60 分及以上合格', 'https://ncre.neea.edu.cn');
+  push(9, ncSep + 1, '计算机等级考试（下半年）', 'soft', '各科目满分 100 分', '60 分及以上合格', 'https://ncre.neea.edu.cn');
+
+  // 教资笔试 3 月第一个周六、9 月第二个周六
+  const tcMar = nthWeekday(year, 3, 6, 1);
+  const tcSep = nthWeekday(year, 9, 6, 2);
+  push(3, tcMar, '教资笔试（上半年）', 'cert', '各科满分 150 分，折算为 120 分制报告分', '报告分 70 分及以上合格', 'https://ntce.neea.edu.cn');
+  push(9, tcSep, '教资笔试（下半年）', 'cert', '各科满分 150 分，折算为 120 分制报告分', '报告分 70 分及以上合格', 'https://ntce.neea.edu.cn');
+
+  // 注会 8 月最后一个周末
+  const cpaSat = nthWeekday(year, 8, 6, 5);
+  const cpaSat2 = cpaSat > 25 ? nthWeekday(year, 8, 6, 4) : cpaSat;
+  push(8, cpaSat2, '注会专业阶段', 'finance', '各科满分 100 分', '60 分及以上合格', 'https://www.cicpa.org.cn');
+  push(8, cpaSat2 + 1, '注会专业阶段', 'finance', '各科满分 100 分', '60 分及以上合格', 'https://www.cicpa.org.cn');
+  push(8, cpaSat2 + 1, '注会综合阶段', 'finance', '综合测试两卷合计 100 分', '60 分及以上合格', 'https://www.cicpa.org.cn');
+
+  // 法考客观题 9 月第二个周末，主观题 10 月第三个周末
+  const sfSat = nthWeekday(year, 9, 6, 2);
+  const sfSub = nthWeekday(year, 10, 6, 3);
+  push(9, sfSat, '法考客观题', 'law', '两张试卷各 150 分，合计 300 分', '全国合格线通常 180 分（以当年公告为准）', 'https://www.moj.gov.cn');
+  push(9, sfSat + 1, '法考客观题', 'law', '两张试卷各 150 分，合计 300 分', '全国合格线通常 180 分（以当年公告为准）', 'https://www.moj.gov.cn');
+  push(10, sfSub, '法考主观题', 'law', '满分 180 分', '全国合格线通常 108 分（以当年公告为准）', 'https://www.moj.gov.cn');
+
+  // 一建 9 月第三个周末
+  const jzSat = nthWeekday(year, 9, 6, 3);
+  push(9, jzSat, '一级建造师', 'build', '经济100、法规130、管理130、实务160', '各科通常为满分的 60%', 'https://www.cpta.com.cn');
+  push(9, jzSat + 1, '一级建造师', 'build', '经济100、法规130、管理130、实务160', '各科通常为满分的 60%', 'https://www.cpta.com.cn');
+
+  // 执业药师 10 月最后一个周末
+  const yssSat = nthWeekday(year, 10, 6, 5);
+  push(10, yssSat, '执业药师', 'med', '各科 120 分', '72 分及以上合格（60%）', 'https://www.cpta.com.cn');
+  push(10, yssSat + 1, '执业药师', 'med', '各科 120 分', '72 分及以上合格（60%）', 'https://www.cpta.com.cn');
+
+  // 国考 11 月最后一个周末
+  const gkSat = nthWeekday(year, 11, 6, 5);
+  push(11, gkSat, '国考公共科目笔试', 'other', '行测 100 分、申论 100 分', '按职位划定合格线，无统一及格线', 'https://www.scs.gov.cn');
+
+  // 雅思/托福代表场次：1、3、5、7、9、11 月各放一场
+  [1, 3, 5, 7, 9, 11].forEach(m => {
+    const d = nthWeekday(year, m, 6, 2);
+    push(m, d, '雅思机考（代表场次）', 'lang', '总分 9 分制（听力、阅读、写作、口语各 9 分）', '无统一及格线，按目标院校/机构要求', 'https://ielts.neea.edu.cn');
+    push(m, d + 7 <= 28 ? d + 7 : d, '托福考试（代表场次）', 'lang', '总分 120 分（阅读、听力、口语、写作各 30）', '无统一及格线，按目标院校要求', 'https://toefl.neea.edu.cn');
+  });
+
+  // JLPT 7 月、12 月第一个周日
+  const jlptJul = nthWeekday(year, 7, 0, 1);
+  const jlptDec = nthWeekday(year, 12, 0, 1);
+  push(7, jlptJul, 'JLPT 日本语能力测试', 'lang', 'N1–N5 各等级总分 180 分', 'N1/N2 需 100 分以上且单项达标；N3–N5 需 95 分以上', 'https://jlpt.neea.edu.cn');
+  push(12, jlptDec, 'JLPT 日本语能力测试', 'lang', 'N1–N5 各等级总分 180 分', 'N1/N2 需 100 分以上且单项达标；N3–N5 需 95 分以上', 'https://jlpt.neea.edu.cn');
+
+  return list;
+}
+
+// ============================================================
+// 汇总
+// ============================================================
+const EVENTS = [...FIXED_EVENTS];
+[2026, 2027, 2028, 2029, 2030].forEach(y => {
+  buildYearEvents(y).forEach(e => EVENTS.push(e));
+});
+
+const TYPE_CLASS = {
+  exam:'ev-exam', cet:'ev-cet', soft:'ev-soft', gaokao:'ev-gaokao', zhongkao:'ev-zhongkao',
+  cert:'ev-cert', finance:'ev-finance', law:'ev-law', build:'ev-build', med:'ev-med',
+  lang:'ev-lang', holiday:'ev-holiday', other:'ev-other', user:'ev-user'
+};
+const TYPE_LABEL = {
+  exam:'升学/统考', cet:'四六级', soft:'软考/计算机', gaokao:'高考', zhongkao:'中考',
+  cert:'职业资格', finance:'财经', law:'法律', build:'建筑', med:'医药',
+  lang:'语言/留学', holiday:'节假日', other:'其他', user:'我的'
+};
+const TYPE_COLOR = {
+  exam:'#2563eb', cet:'#7c3aed', soft:'#059669', gaokao:'#dc2626', zhongkao:'#d97706',
+  cert:'#0891b2', finance:'#be185d', law:'#4f46e5', build:'#b45309', med:'#15803d',
+  lang:'#e11d48', holiday:'#0f766e', other:'#64748b', user:'#db2777'
+};
+
+let currentYear = new Date().getFullYear();
+if (currentYear < 2026 || currentYear > 2030) currentYear = 2026;
+let currentMonth = new Date().getMonth();
+let selectedDate = null;
+let userEvents = JSON.parse(localStorage.getItem('examCalUserV6') || '{}');
+
+const yearSel = document.getElementById('yearSel');
+const monthSel = document.getElementById('monthSel');
+for (let y = 2026; y <= 2030; y++) {
+  const o = document.createElement('option'); o.value = y; o.textContent = y + ' 年'; yearSel.appendChild(o);
+}
+for (let m = 0; m < 12; m++) {
+  const o = document.createElement('option'); o.value = m; o.textContent = (m+1) + ' 月'; monthSel.appendChild(o);
+}
+yearSel.value = currentYear;
+monthSel.value = currentMonth;
+
+document.getElementById('weekdays').innerHTML = ['日','一','二','三','四','五','六']
+  .map(d => `<div class="weekday">${d}</div>`).join('');
+
+function todayStr() {
+  const t = new Date();
+  return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+}
+function daysBetween(fromStr, toStr) {
+  const a = new Date(fromStr + 'T00:00:00');
+  const b = new Date(toStr + 'T00:00:00');
+  return Math.round((b - a) / 86400000);
+}
+function getAllEvents() {
+  const all = {};
+  EVENTS.forEach(e => {
+    if (!all[e.date]) all[e.date] = [];
+    all[e.date].push({ ...e, source: 'builtin' });
+  });
+  Object.keys(userEvents).forEach(date => {
+    if (!all[date]) all[date] = [];
+    userEvents[date].forEach(t => all[date].push({ date, title: t, type: 'user', source: 'user' }));
+  });
+  return all;
+}
+
+function updateCountdown() {
+  const today = todayStr();
+  const all = getAllEvents();
+  const upcoming = [];
+  Object.keys(all).forEach(date => {
+    if (date >= today) {
+      all[date].forEach(e => {
+        if (e.source === 'builtin') upcoming.push({ ...e, date });
+      });
+    }
+  });
+  upcoming.sort((a, b) => a.date.localeCompare(b.date));
+  if (!upcoming.length) {
+    document.getElementById('cdDays').textContent = '—';
+    document.getElementById('cdName').textContent = '暂无后续大事';
+    document.getElementById('cdDate').textContent = '';
+    return;
+  }
+  const next = upcoming[0];
+  const d = daysBetween(today, next.date);
+  document.getElementById('cdDays').textContent = d === 0 ? '今天' : `还有 ${d} 天`;
+  document.getElementById('cdName').textContent = next.title;
+  document.getElementById('cdDate').textContent = `${next.date}（${TYPE_LABEL[next.type] || '其他'}）`;
+}
+
+function render() {
+  const all = getAllEvents();
+  document.getElementById('monthTitle').textContent = `${currentYear} 年 ${currentMonth+1} 月`;
+  const first = new Date(currentYear, currentMonth, 1);
+  const startDay = first.getDay();
+  const daysInMonth = new Date(currentYear, currentMonth+1, 0).getDate();
+  const today = todayStr();
+
+  let html = '';
+  for (let i = 0; i < startDay; i++) html += '<div class="day empty"></div>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = `${currentYear}-${String(currentMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const evs = all[ds] || [];
+    const isToday = ds === today;
+    const isSel = ds === selectedDate;
+    html += `<div class="day ${isToday?'today':''}" data-date="${ds}" style="${isSel?'border-color:#db2777;background:#fdf2f8':''}">`;
+    html += `<div class="day-num">${d}</div>`;
+    evs.slice(0, 4).forEach(e => {
+      html += `<div class="event ${TYPE_CLASS[e.type]||'ev-other'}" title="${e.title}">${e.title}</div>`;
+    });
+    if (evs.length > 4) html += `<div class="more">+${evs.length-4}</div>`;
+    html += '</div>';
+  }
+  document.getElementById('days').innerHTML = html;
+
+  document.querySelectorAll('.day[data-date]').forEach(el => {
+    el.addEventListener('click', () => {
+      selectedDate = el.dataset.date;
+      render();
+      showDetail(selectedDate);
+    });
+  });
+  updateCountdown();
+}
+
+function showDetail(dateStr) {
+  const all = getAllEvents();
+  const evs = all[dateStr] || [];
+  const d = new Date(dateStr + 'T00:00:00');
+  const weekNames = ['日','一','二','三','四','五','六'];
+  const today = todayStr();
+  const diff = daysBetween(today, dateStr);
+  let countdownText = '';
+  if (diff === 0) countdownText = '今天';
+  else if (diff > 0) countdownText = `还有 ${diff} 天`;
+  else countdownText = `已过去 ${Math.abs(diff)} 天`;
+
+  document.getElementById('detailTitle').textContent =
+    `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 星期${weekNames[d.getDay()]} · ${countdownText}`;
+
+  const list = document.getElementById('detailList');
+  if (!evs.length) {
+    list.innerHTML = '<li style="color:#8a99ab;text-align:center;">暂无事项，可在下方添加</li>';
+  } else {
+    list.innerHTML = evs.map((e, i) => {
+      if (e.source === 'user') {
+        return `<li>
+          <span class="ev-title">${e.title} <small style="color:#8a99ab;">(我的)</small></span>
+          <button class="del" data-idx="${i}">删除</button>
+        </li>`;
+      }
+      return `<li>
+        <div class="ev-title">
+          <span class="dot" style="background:${TYPE_COLOR[e.type]||'#64748b'};display:inline-block;margin-right:5px;"></span>
+          ${e.title} <small style="color:#8a99ab;">(${TYPE_LABEL[e.type]||'其他'})</small>
+        </div>
+        <div class="ev-meta"><b>总分/分值：</b>${e.score || '见官网'}</div>
+        <div class="ev-meta"><b>合格/及格标准：</b>${e.pass || '见官网'}</div>
+        <div class="ev-meta ev-link"><b>官方网址：</b><a href="${e.url}" target="_blank" rel="noopener">${e.url}</a></div>
+      </li>`;
+    }).join('');
+
+    list.querySelectorAll('.del').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.idx);
+        let userIdx = -1, count = 0;
+        evs.forEach((e, j) => { if (e.source === 'user') { if (j === idx) userIdx = count; count++; } });
+        if (userIdx >= 0) {
+          const userList = userEvents[dateStr] || [];
+          userList.splice(userIdx, 1);
+          if (!userList.length) delete userEvents[dateStr];
+          else userEvents[dateStr] = userList;
+          localStorage.setItem('examCalUserV6', JSON.stringify(userEvents));
+          render(); showDetail(dateStr);
+        }
+      });
+    });
+  }
+  document.getElementById('detail').classList.add('show');
+}
+
+yearSel.addEventListener('change', () => { currentYear = parseInt(yearSel.value); render(); });
+monthSel.addEventListener('change', () => { currentMonth = parseInt(monthSel.value); render(); });
+document.getElementById('todayBtn').addEventListener('click', () => {
+  const t = new Date();
+  currentYear = t.getFullYear(); currentMonth = t.getMonth();
+  if (currentYear < 2026 || currentYear > 2030) currentYear = 2026;
+  yearSel.value = currentYear; monthSel.value = currentMonth;
+  selectedDate = todayStr();
+  render(); showDetail(selectedDate);
+});
+document.getElementById('clearUserBtn').addEventListener('click', () => {
+  if (confirm('确定清空所有自定义事项？')) {
+    userEvents = {};
+    localStorage.setItem('examCalUserV6', JSON.stringify(userEvents));
+    document.getElementById('detail').classList.remove('show');
+    selectedDate = null;
+    render();
+  }
+});
+document.getElementById('addEventBtn').addEventListener('click', () => {
+  const inp = document.getElementById('newEventInput');
+  const val = inp.value.trim();
+  if (!val || !selectedDate) return;
+  if (!userEvents[selectedDate]) userEvents[selectedDate] = [];
+  userEvents[selectedDate].push(val);
+  localStorage.setItem('examCalUserV6', JSON.stringify(userEvents));
+  inp.value = '';
+  render(); showDetail(selectedDate);
+});
+document.getElementById('newEventInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('addEventBtn').click();
+});
+
+render();
+</script>
+</body>
+</html>
